@@ -1,3 +1,93 @@
 {
-  "extends": ["next/core-web-vitals", "next/typescript"]
+  "parser": "@typescript-eslint/parser",
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "plugins": ["@typescript-eslint","boundaries"],
+  "settings": {
+    "import/resolver": {
+      "typescript": {
+        "alwaysTryTypes": true
+      }
+    },
+    "boundaries/include": ["src/**/*"],
+    "boundaries/elements": [
+      {
+        "mode": "full",
+        "type": "shared",
+        "pattern": [
+          "src/actions/**/*",
+          "src/auth/**/*",
+          "src/components/**/*",
+          "src/hooks/**/*",
+          "src/lib/**/*",
+          "src/nodemailer/**/*",
+          "src/providers/**/*",
+          "src/schema/**/*",
+          "src/constants.ts"
+        ]
+      },
+      {
+        "mode": "full",
+        "type": "features",
+        "capture": ["featureName", "subfolderName"],
+        "pattern": "src/features/*/*/**"
+      },
+      {
+        "mode": "full",
+        "type": "app",
+        "pattern": "src/app/**/*"
+      },
+      {
+        "mode": "full",
+        "type": "neverImport",
+        "pattern": "src/middleware.ts"
+      }
+    ]
+  },
+  "rules": {
+    "@typescript-eslint/no-unused-vars": "off",
+    "@typescript-eslint/no-empty-object-type": "off",
+    "no-var": "off",
+    "boundaries/no-unknown": ["error"],
+    "boundaries/no-unknown-files": ["error"],
+    "boundaries/element-types": ["error", {
+      "default": "disallow",
+      "message": "${file.internalPath} of type \"${file.type}\" are not allowed to import ${dependency.internalPath} of type \"${dependency.type}\". Please refer to eslintrc.json for information on the importing rules",
+      "rules": [
+        //rules for shared folder which can only import within its folder
+        //And exception is created for features/auth folder since authentication module is needed for authjs library 
+        {
+          "from": ["shared"],
+          "allow": ["shared",["features", { "featureName": "auth" }]]
+        },
+        //rules for app which can import from anywhere
+        {
+          "from": ["app"],
+          "allow": ["app", "shared", "features"]
+        },
+        //rules for standalone files like middleware.ts
+        {
+          "from": ["neverImport"],
+          "allow": ["shared", "features"]
+        },
+        //allow features folder to import from shared
+        //prevent importing between features first level subfolder eg features/auth not allow to features/users
+        {
+          "from": ["features"],
+          "disallow": [["features", { "featureName": "users" }]],
+          "allow": [
+            "shared",            
+            ["features", {"featureName": "${from.featureName}"}]            
+          ]
+        },
+        //prevent importing between features/users first level subfolder eg features/users/profile not allow to features/user/settings 
+        {
+          "from": [["features", { "featureName": "users" }]],
+          "allow": [
+            "shared",
+            ["features", { "featureName": "${from.featureName}", "subfolderName": "${from.subfolderName}" }]
+          ]
+        }      
+      ]      
+    }]
+  }
 }

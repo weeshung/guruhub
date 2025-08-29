@@ -1,0 +1,22 @@
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+//error handling function to replace try catch
+export async function catchError<T>(promise: Promise<T>): Promise<[undefined, T] | [Error]> {
+  return promise
+    .then(data => {
+      return[undefined, data] as [undefined, T]
+    })
+    .catch(error => {
+      return [error]
+    })
+}
+
+//function to simulate error
+export const simulatedErrorDatabaseCall = () => {
+  return Promise.reject(new Error("User not found"));
+};

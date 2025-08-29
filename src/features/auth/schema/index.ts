@@ -1,0 +1,29 @@
+import * as z from "zod"
+
+export const LoginSchema = z.object({
+    email: z.string().email({
+        message: "Email is required"
+    }),
+    password: z.string().min(1, {
+        message: "Password is required"
+    })
+})
+
+export const RegisterSchema = z.object({
+    username: z.string().min(3, {
+        message: "Minimum 3 characters required"
+    }),
+    password: z.string().min(8, {
+        message: "Minimum 8 characters required"
+    })
+})
+
+export const ResetPasswordSchema = z.object({
+    newPassword: z.string().min(8, {
+        message: "Minimum 8 characters required"
+    }),
+    confirmPassword: z.string()
+}).refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"]
+})
